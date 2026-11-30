@@ -1,26 +1,111 @@
-let title = "строка с названием проекта";
-let screens = "Простые, Сложные, Интерактивные";
-let screenPrice = 1;
-let rollback = 99;
-let fullPrice = 1000000000;
-let adaptive = true;
+'use strict';
+/*
+todo-control
+header-input
+todo-list
+todo-completed
 
-//Вывести в консоль тип данных значений переменных title, fullPrice, adaptive;
-console.log(title);
-console.log(fullPrice);
-console.log(adaptive);
+header-button
+todo-container
+#todo
+#completed
+todo-remove
+todo-complete
+*/
+const todoControl = document.querySelector(".todo-control");
+const headerInput = document.querySelector(".header-input");
+const todoList = document.querySelector(".todo-list");
+const todoCompleted = document.querySelector(".todo-completed");
 
-//Вывести в консоль длину строки из переменной screens
-console.log(screens.length);
+let toDoData = [];
 
-//Вывести в консоль “Стоимость верстки экранов (screenPrice) рублей/ долларов/гривен/юани” и “Стоимость разработки сайта (fullPrice) рублей/ долларов/гривен/юани”
-console.log("Стоимость верстки экранов " + screenPrice + " рублей/ долларов/гривен/юани");
-console.log("Стоимость разработки сайта " + fullPrice + " рублей/ долларов/гривен/юани");
+const saveStorage = function () {
+    localStorage.setItem('todoData', JSON.stringify(toDoData));
+    console.log(222);
+};
 
-//Привести строку screens к нижнему регистру и разбить строку на массив, вывести массив в консоль
-console.log(screens.toLowerCase());
-console.log(screens.split(','));
+const initStorage = function () {
+    const savedData = localStorage.getItem('todoData');
+    if (savedData !== null) {
+        toDoData = JSON.parse(savedData);
+    }
+        console.log(333);
+};
 
-//Вывести в консоль Процент отката посреднику за работу (fullPrice * (rollback / 100))
-console.log(fullPrice * (rollback / 100));
+const render = function(){
 
+    todoCompleted.innerHTML = '';
+    todoList.innerHTML = '';
+
+       saveStorage();
+       initStorage();
+
+    toDoData.forEach(function(item, index){
+
+        const li = document.createElement('li');
+
+        li.classList.add('todo-item');
+
+        li.innerHTML = "<span class=\"text-todo\">"+ item.text + "</span>" +
+				"<div class=\"todo-buttons\">" +
+					"<button class=\"todo-remove\"></button>" +
+					"<button class=\"todo-complete\"></button>"+
+				"</div>";
+
+
+                if (item.complit){
+
+                todoCompleted.append(li);
+
+                } else {
+
+                todoList.append(li);
+
+                }
+
+                li.querySelector('.todo-complete').addEventListener('click', function(){
+
+                    item.complit = !item.complit;
+
+                    render();
+
+                })
+
+                li.querySelector('.todo-remove').addEventListener('click', function(){
+
+                    toDoData.splice(index, 1);
+
+                    render();
+
+                })
+
+
+    })
+}
+
+todoControl.addEventListener('submit', function(event){
+
+    event.preventDefault ();
+
+    if (headerInput.value.trim() === '') {
+        
+        return;
+    }
+    
+    const newToDoData = {
+        text : headerInput.value ,
+        complit : false
+    }
+
+    toDoData.push(newToDoData);
+
+    render();
+
+    headerInput.value = '';  
+    
+
+});
+
+    initStorage();
+
+    render();
